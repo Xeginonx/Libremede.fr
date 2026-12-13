@@ -4,8 +4,8 @@
 export const SITE = {
   nom: "Libremède",
   domaine: "libremede.fr",
-  // Slogan affiché en titre de l'accueil (à remplacer par le vrai)
-  slogan: "Trouvez le bon remède, simplement.",
+  // Slogan de l'accueil (le même que dans l'appli)
+  slogan: "La nature comme remède pour la vie",
   description:
     "Plantes, huiles essentielles, hydrolats et autres remèdes naturels : des fiches claires, conçues par une naturopathe.",
 
@@ -18,17 +18,6 @@ export const SITE = {
   // Note affichée sur le site. null = rien d'affiché (aucune valeur inventée).
   // Exemple le jour où tu as de vrais chiffres : { valeur: "4,8", avis: 32 }
   note: null as { valeur: string; avis: number } | null,
-
-  // Pastilles de l'accueil, sous la barre de recherche. Liste vide = automatique.
-  // Symptômes (orange). Auto : les plus fréquents, en ne gardant que les courts.
-  // Exemple : ["Stress", "Insomnie", "Fatigue", "Digestion lente", "Anxiété", "Toux"]
-  suggestions: [] as string[],
-  // Propriétés (turquoise). Auto : les plus fréquentes.
-  // Exemple : ["Calmante", "Antiseptique", "Tonique", "Digestive"]
-  suggestionsProprietes: [] as string[],
-  // Remèdes (vert). Noms exacts des fiches. Auto : les fiches les plus complètes.
-  // Exemple : ["Lavande vraie", "Camomille romaine", "Tea tree"]
-  populaires: [] as string[],
 
   julie: {
     nom: "Julie Martin",

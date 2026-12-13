@@ -4,18 +4,14 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SearchForm, type Pastille } from "@/components/SearchForm";
 import { SITE, SECTIONS_ACCUEIL } from "@/config/site";
-import {
-  asList,
-  categories,
-  chargerRemedes,
-  norm,
-  trouverParNom,
-} from "@/lib/remedes";
-import { plusFrequents } from "@/lib/search";
+import { asList, categories, chargerRemedes, norm } from "@/lib/remedes";
+import { majuscule, tendances } from "@/lib/tendances";
 import type { Mode } from "@/lib/mode";
 
 export default async function Accueil() {
   const remedes = await chargerRemedes();
+  // Mêmes compteurs que l'appli (recherches et fiches vues)
+  const tend = await tendances(process.env);
   const cats = categories(remedes);
   const nbProprietes = new Set(
     remedes.flatMap((r) => asList(r.proprietes).map(norm)),
@@ -24,58 +20,24 @@ export default async function Accueil() {
     remedes.flatMap((r) => asList(r.symptomes).map(norm)),
   ).size;
 
-  // Symptômes : ceux de site.ts, sinon les plus fréquents parmi les courts
-  // (on écarte les longs libellés de type "Terrain ... / ...").
-  const symptomes =
-    SITE.suggestions.length > 0
-      ? SITE.suggestions
-      : plusFrequents(
-          remedes.map((r) =>
-            asList(r.symptomes).filter(
-              (s) => s.length <= 22 && !s.includes("/"),
-            ),
-          ),
-          5,
-        );
-  const proprietes =
-    SITE.suggestionsProprietes.length > 0
-      ? SITE.suggestionsProprietes
-      : plusFrequents(
-          remedes.map((r) => asList(r.proprietes)),
-          5,
-        );
-  const populaires =
-    SITE.populaires.length > 0
-      ? SITE.populaires
-          .map((n) => trouverParNom(remedes, n))
-          .filter((r): r is NonNullable<typeof r> => Boolean(r))
-      : [...remedes]
-          .sort(
-            (a, b) =>
-              asList(b.symptomes).length +
-              asList(b.proprietes).length -
-              (asList(a.symptomes).length + asList(a.proprietes).length),
-          )
-          .slice(0, 5);
-
+  // Mêmes tendances que l'appli (symptômes et remèdes). Pas de tendance pour les propriétés.
   const pastilles: { mode: Mode; titre: string; items: Pastille[] }[] = [
     {
       mode: "symptome",
       titre: "symptômes",
-      items: symptomes.map((label) => ({ label, mode: "symptome" as const })),
-    },
-    {
-      mode: "propriete",
-      titre: "propriétés",
-      items: proprietes.map((label) => ({ label, mode: "propriete" as const })),
+      items: tend.symptomes.map((t) => ({
+        label: majuscule(t.query),
+        q: t.query,
+        mode: "symptome" as const,
+      })),
     },
     {
       mode: "remede",
       titre: "remèdes",
-      items: populaires.map((r) => ({
-        label: r.nom,
+      items: tend.remedes.map((t) => ({
+        label: majuscule(t.query),
+        q: t.query,
         mode: "remede" as const,
-        href: r.href,
       })),
     },
   ];

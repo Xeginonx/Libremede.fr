@@ -22,7 +22,32 @@ const MODES: { id: Mode; label: string; placeholder: string }[] = [
 // Pastille de l'accueil : colorée selon le type (remède, symptôme, propriété)
 export type Pastille = { label: string; q: string; mode: Mode };
 
-type Suggestion = { key: string; label: string; sub: string; href: string };
+type Suggestion = {
+  key: string;
+  label: string;
+  latin: string;
+  sub: string;
+  href: string;
+};
+
+// Un caractère -> un caractère, sans accent ni majuscule : les positions restent celles du texte d'origine
+const simple = (t: string) =>
+  [...t].map((c) => c.normalize("NFD").charAt(0).toLowerCase()).join("");
+
+// Surligne les lettres qui correspondent à la saisie (sans tenir compte des accents ni des majuscules)
+function Surligne({ texte, q }: { texte: string; q: string }) {
+  const n = simple(q.trim());
+  const i = n.length >= 2 ? simple(texte).indexOf(n) : -1;
+  if (i < 0) return <>{texte}</>;
+  const lettres = [...texte];
+  return (
+    <>
+      {lettres.slice(0, i).join("")}
+      <mark>{lettres.slice(i, i + n.length).join("")}</mark>
+      {lettres.slice(i + n.length).join("")}
+    </>
+  );
+}
 
 // Remède : on propose des fiches. Symptôme / Propriété : on propose des termes.
 function versSuggestions(items: Resultat[], mode: Mode): Suggestion[] {
@@ -30,6 +55,7 @@ function versSuggestions(items: Resultat[], mode: Mode): Suggestion[] {
     return items.slice(0, 6).map((r) => ({
       key: r.href,
       label: r.nom,
+      latin: r.nomLatin,
       sub: r.catLabel,
       href: r.href,
     }));
@@ -40,6 +66,7 @@ function versSuggestions(items: Resultat[], mode: Mode): Suggestion[] {
   return [...vus.values()].slice(0, 6).map((label) => ({
     key: label,
     label,
+    latin: "",
     sub: "",
     href: `/recherche/?mode=${mode}&q=${encodeURIComponent(label)}`,
   }));
@@ -143,7 +170,16 @@ export function SearchForm({
               {sugg.map((s) => (
                 <li key={s.key} role="option" aria-selected="false">
                   <Link href={s.href} onClick={() => setOuvert(false)}>
-                    <span>{s.label}</span>
+                    <span className="sugg-main">
+                      <span className="sugg-nom">
+                        <Surligne texte={s.label} q={q} />
+                      </span>
+                      {s.latin && (
+                        <em className="sugg-latin">
+                          <Surligne texte={s.latin} q={q} />
+                        </em>
+                      )}
+                    </span>
                     {s.sub && <small>{s.sub}</small>}
                   </Link>
                 </li>

@@ -27,14 +27,12 @@ type Suggestion = { key: string; label: string; sub: string; href: string };
 // Remède : on propose des fiches. Symptôme / Propriété : on propose des termes.
 function versSuggestions(items: Resultat[], mode: Mode): Suggestion[] {
   if (mode === "remede") {
-    return items
-      .slice(0, 6)
-      .map((r) => ({
-        key: r.href,
-        label: r.nom,
-        sub: r.catLabel,
-        href: r.href,
-      }));
+    return items.slice(0, 6).map((r) => ({
+      key: r.href,
+      label: r.nom,
+      sub: r.catLabel,
+      href: r.href,
+    }));
   }
   const vus = new Map<string, string>();
   for (const r of items)
@@ -55,7 +53,7 @@ export function SearchForm({
 }: {
   modeInitial?: Mode;
   qInitial?: string;
-  pastilles?: { titre: string; items: Pastille[] }[];
+  pastilles?: { mode: Mode; titre: string; items: Pastille[] }[];
   plat?: boolean;
 }) {
   const [mode, setMode] = useState<Mode>(modeInitial);
@@ -159,9 +157,10 @@ export function SearchForm({
       </form>
       {pastilles.map(
         (g) =>
+          g.mode === mode &&
           g.items.length > 0 && (
-            <div key={g.titre} className="chips-group">
-              <span className="chips-titre">{g.titre}</span>
+            <div key={g.mode} className="chips-group">
+              <span className="chips-titre">Tendances · {g.titre}</span>
               <div className="chips-row">
                 {g.items.map((p) => (
                   <Link

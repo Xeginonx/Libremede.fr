@@ -13,10 +13,16 @@ const ETAPES = [
 ];
 
 const ATOUTS = [
-  { t: "Recherche en trois temps", d: "Par remède, par symptôme ou par propriété." },
+  {
+    t: "Recherche en trois temps",
+    d: "Par remède, par symptôme ou par propriété.",
+  },
   { t: "Favoris", d: "Retrouvez vos fiches en un geste." },
   { t: "Historique", d: "Revenez aux fiches consultées récemment." },
-  { t: "Deux thèmes de couleurs", d: "Choisissez l'ambiance qui vous convient." },
+  {
+    t: "Deux thèmes de couleurs",
+    d: "Choisissez l'ambiance qui vous convient.",
+  },
 ];
 
 export default function Telecharger() {
@@ -29,10 +35,16 @@ export default function Telecharger() {
             <div className="hero-main">
               <p className="eyebrow">Application Android</p>
               <h1>Libremède dans votre poche</h1>
-              <p className="lead">Toutes les fiches vérifiées, où que vous soyez, avec vos favoris et votre historique.</p>
+              <p className="lead">
+                Toutes les fiches, où que vous soyez, avec vos favoris et votre
+                historique.
+              </p>
             </div>
             <aside className="hero-side">
-              <DownloadCard titre="Télécharger" texte="Gratuit sur Google Play." />
+              <DownloadCard
+                titre="Télécharger"
+                texte="Gratuit sur Google Play."
+              />
             </aside>
           </div>
         </section>

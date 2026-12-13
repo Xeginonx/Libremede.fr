@@ -92,18 +92,18 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 48px;
-  padding: 0 22px;
+  height: 44px;
+  padding: 0 20px;
   border: 0;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 .btn-sm {
-  height: 42px;
-  padding: 0 18px;
-  font-size: 14.5px;
+  height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
   border-radius: 8px;
 }
 .btn-amber {
@@ -135,25 +135,27 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  height: 76px;
+  height: 64px;
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 22px;
+  gap: 10px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.4px;
 }
 .logo-img {
   display: block;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   object-fit: contain;
 }
 .nav {
   display: flex;
-  gap: 32px;
-  font-size: 15px;
+  gap: 28px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
 }
@@ -236,71 +238,94 @@ button {
 
 /* ===== Accueil : recherche à gauche, catégories à droite ===== */
 .home {
+  position: relative;
+  background: var(--cream);
+  overflow: hidden;
+}
+.home::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: calc(max(0px, (100% - 1200px) / 2) + 404px);
+  background: var(--night);
+}
+.home-in {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 440px;
-  min-height: calc(100vh - 76px);
+  grid-template-columns: minmax(0, 1fr) 380px;
+  min-height: calc(100vh - 64px);
+  max-height: 760px;
 }
 .home-main {
-  padding: 40px 56px 40px max(24px, calc((100vw - 1200px) / 2 + 24px));
+  padding: 44px 48px 40px 0;
 }
 .home-main h1 {
-  font-size: 46px;
-  letter-spacing: -2px;
-  line-height: 1.04;
-  max-width: 620px;
-}
-.home-lead {
-  margin-top: 14px;
-  font-size: 17px;
-  line-height: 26px;
-  color: var(--muted);
+  font-size: 40px;
+  letter-spacing: -1.4px;
+  line-height: 1.06;
   max-width: 560px;
 }
+.home-lead {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--muted);
+  max-width: 520px;
+}
 .home-stats {
-  margin-top: 10px;
-  font-size: 14px;
+  margin-top: 8px;
+  font-size: 13px;
   color: var(--muted);
 }
 .home-cats {
   background: var(--night);
   color: var(--cream);
-  padding: 44px max(24px, calc((100vw - 1200px) / 2 + 24px)) 44px 44px;
+  padding: 40px 0 32px 40px;
 }
 .home-cats-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
 }
 .home-cats-head h2 {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.3px;
   text-transform: uppercase;
   color: #8fb5ae;
 }
 .home-cats-head a {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--amber);
 }
 .home-cats ul {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .home-cats li a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 13px 4px;
+  gap: 12px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--surface);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
 }
 .home-cats li a:hover {
   color: var(--amber);
 }
 .home-cats small {
-  font-size: 13px;
+  font-size: 12.5px;
   color: #8fb5ae;
+  flex-shrink: 0;
 }
 
 /* ===== Carte de recherche ===== */
@@ -319,12 +344,12 @@ button {
   margin-top: 20px;
 }
 .search-flat {
-  margin-top: 28px;
+  margin-top: 24px;
   padding: 0;
   background: transparent;
   box-shadow: none;
   border-radius: 0;
-  max-width: 680px;
+  max-width: 640px;
 }
 /* Couleurs par type : remède (vert), symptôme (orange), propriété (turquoise) */
 .m-remede {
@@ -351,10 +376,10 @@ button {
   border: 0;
   background: transparent;
   color: var(--muted);
-  height: 38px;
-  padding: 0 20px;
+  height: 34px;
+  padding: 0 18px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
 }
 .tab.on {
@@ -373,13 +398,13 @@ button {
 }
 .search-row input[type="search"] {
   width: 100%;
-  height: 48px;
-  padding: 0 18px;
+  height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
   font: inherit;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--night);
 }
 .search-row input[type="search"]::placeholder {
@@ -418,10 +443,10 @@ button {
   font-weight: 400;
 }
 .chips-group {
-  margin-top: 16px;
+  margin-top: 14px;
 }
 .chips-titre {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 1.3px;
   text-transform: uppercase;
@@ -435,11 +460,11 @@ button {
 }
 /* Pastilles colorées par type, 100 % arrondies */
 .pill {
-  padding: 7px 16px;
+  padding: 5px 13px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--tone) 18%, #fff);
   border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
 }
 .pill:hover {
@@ -1011,15 +1036,20 @@ button {
 
 /* ===== Mobile ===== */
 @media (max-width: 960px) {
-  .home {
+  .home::before {
+    display: none;
+  }
+  .home-in {
     grid-template-columns: 1fr;
     min-height: 0;
+    max-height: none;
+    padding: 0;
   }
   .home-main {
-    padding: 40px 24px;
+    padding: 32px 24px;
   }
   .home-cats {
-    padding: 32px 24px;
+    padding: 28px 24px;
   }
   .hero-in {
     grid-template-columns: 1fr;
@@ -1076,14 +1106,14 @@ button {
     letter-spacing: -1.2px;
   }
   .home-main {
-    padding: 32px 16px;
+    padding: 28px 16px;
   }
   .home-main h1 {
-    font-size: 36px;
-    letter-spacing: -1.2px;
+    font-size: 32px;
+    letter-spacing: -1px;
   }
   .home-cats {
-    padding: 28px 16px;
+    padding: 24px 16px;
   }
   .search-row {
     flex-direction: column;

@@ -4,8 +4,10 @@
 export const SITE = {
   nom: "Libremède",
   domaine: "libremede.fr",
+  // Slogan affiché en titre de l'accueil (à remplacer par le vrai)
+  slogan: "Trouvez le bon remède, simplement.",
   description:
-    "Plantes, huiles essentielles, hydrolats et autres remèdes naturels : des fiches claires, vérifiées avec une naturopathe.",
+    "Plantes, huiles essentielles, hydrolats et autres remèdes naturels : des fiches claires, conçues par une naturopathe.",
 
   // Robots : bloqués tant que NEXT_PUBLIC_INDEXABLE n'est pas "true"
   indexable: process.env.NEXT_PUBLIC_INDEXABLE === "true",
@@ -32,7 +34,7 @@ export const SITE = {
     nom: "Julie Martin",
     titre: "Naturopathe",
     texte:
-      "Les fiches de Libremède sont rédigées et vérifiées avec Julie Martin, naturopathe.",
+      "Les fiches de Libremède sont conçues par Julie Martin, naturopathe.",
     photo: null as string | null, // ex. "/julie.jpg" (fichier dans /public)
     rdvUrl: null as string | null, // lien de prise de rendez-vous, null = bouton masqué
   },

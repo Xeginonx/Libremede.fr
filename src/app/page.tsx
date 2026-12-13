@@ -12,6 +12,7 @@ import {
   trouverParNom,
 } from "@/lib/remedes";
 import { plusFrequents } from "@/lib/search";
+import type { Mode } from "@/lib/mode";
 
 export default async function Accueil() {
   const remedes = await chargerRemedes();
@@ -34,14 +35,14 @@ export default async function Accueil() {
               (s) => s.length <= 22 && !s.includes("/"),
             ),
           ),
-          6,
+          5,
         );
   const proprietes =
     SITE.suggestionsProprietes.length > 0
       ? SITE.suggestionsProprietes
       : plusFrequents(
           remedes.map((r) => asList(r.proprietes)),
-          6,
+          5,
         );
   const populaires =
     SITE.populaires.length > 0
@@ -55,19 +56,22 @@ export default async function Accueil() {
               asList(b.proprietes).length -
               (asList(a.symptomes).length + asList(a.proprietes).length),
           )
-          .slice(0, 6);
+          .slice(0, 5);
 
-  const pastilles: { titre: string; items: Pastille[] }[] = [
+  const pastilles: { mode: Mode; titre: string; items: Pastille[] }[] = [
     {
-      titre: "Symptômes",
+      mode: "symptome",
+      titre: "symptômes",
       items: symptomes.map((label) => ({ label, mode: "symptome" as const })),
     },
     {
-      titre: "Propriétés",
+      mode: "propriete",
+      titre: "propriétés",
       items: proprietes.map((label) => ({ label, mode: "propriete" as const })),
     },
     {
-      titre: "Remèdes",
+      mode: "remede",
+      titre: "remèdes",
       items: populaires.map((r) => ({
         label: r.nom,
         mode: "remede" as const,
@@ -88,35 +92,37 @@ export default async function Accueil() {
       <Header />
       <main>
         <section className="home">
-          <div className="home-main">
-            <h1>Trouvez le bon remède, simplement.</h1>
-            <p className="home-lead">{SITE.description}</p>
-            {SECTIONS_ACCUEIL.stats && stats.length > 0 && (
-              <p className="home-stats">
-                {stats.map((s) => `${s.n} ${s.l}`).join(" · ")}
-              </p>
-            )}
-            <SearchForm plat pastilles={pastilles} />
-          </div>
+          <div className="home-in">
+            <div className="home-main">
+              <h1>{SITE.slogan}</h1>
+              <p className="home-lead">{SITE.description}</p>
+              {SECTIONS_ACCUEIL.stats && stats.length > 0 && (
+                <p className="home-stats">
+                  {stats.map((s) => `${s.n} ${s.l}`).join(" · ")}
+                </p>
+              )}
+              <SearchForm plat pastilles={pastilles} />
+            </div>
 
-          {SECTIONS_ACCUEIL.categories && cats.length > 0 && (
-            <aside className="home-cats" aria-label="Catégories">
-              <div className="home-cats-head">
-                <h2>Catégories</h2>
-                <Link href="/remedes/">Tout voir</Link>
-              </div>
-              <ul>
-                {cats.map((c) => (
-                  <li key={c.slug}>
-                    <Link href={`/remedes/${c.slug}/`}>
-                      <span>{c.label}</span>
-                      <small>{c.count}</small>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          )}
+            {SECTIONS_ACCUEIL.categories && cats.length > 0 && (
+              <aside className="home-cats" aria-label="Catégories">
+                <div className="home-cats-head">
+                  <h2>Catégories</h2>
+                  <Link href="/remedes/">Tout voir</Link>
+                </div>
+                <ul>
+                  {cats.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/remedes/${c.slug}/`}>
+                        <span>{c.label}</span>
+                        <small>{c.count}</small>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
+          </div>
         </section>
 
         {SECTIONS_ACCUEIL.julie && SITE.julie.texte && (

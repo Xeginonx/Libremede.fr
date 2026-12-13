@@ -13,7 +13,9 @@ let jeton: { valeur: string; exp: number } | null = null;
 
 function b64url(data: ArrayBuffer | string): string {
   const bytes =
-    typeof data === "string" ? new TextEncoder().encode(data) : new Uint8Array(data);
+    typeof data === "string"
+      ? new TextEncoder().encode(data)
+      : new Uint8Array(data);
   let s = "";
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -48,7 +50,13 @@ async function jetonService(env: Env): Promise<string | null> {
   const now = Math.floor(Date.now() / 1000);
   const entete = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const corps = b64url(
-    JSON.stringify({ iss: email, scope: SCOPE, aud: TOKEN_URL, iat: now, exp: now + 3600 }),
+    JSON.stringify({
+      iss: email,
+      scope: SCOPE,
+      aud: TOKEN_URL,
+      iat: now,
+      exp: now + 3600,
+    }),
   );
   const signature = await crypto.subtle.sign(
     "RSASSA-PKCS1-v1_5",
@@ -64,8 +72,14 @@ async function jetonService(env: Env): Promise<string | null> {
     }),
   });
   if (!res.ok) throw new Error(`Jeton Firebase refusé (${res.status})`);
-  const json = (await res.json()) as { access_token: string; expires_in: number };
-  jeton = { valeur: json.access_token, exp: Date.now() + json.expires_in * 1000 };
+  const json = (await res.json()) as {
+    access_token: string;
+    expires_in: number;
+  };
+  jeton = {
+    valeur: json.access_token,
+    exp: Date.now() + json.expires_in * 1000,
+  };
   return jeton.valeur;
 }
 
@@ -76,7 +90,10 @@ export async function lireNoeud(env: Env, chemin: string): Promise<unknown> {
   const url =
     `${base.replace(/\/$/, "")}/${chemin}.json` +
     (token ? `?access_token=${encodeURIComponent(token)}` : "");
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Lecture Firebase "${chemin}" refusée (${res.status})`);
+  // revalidate: 120 = mis en cache le temps du build (obligatoire pour un site
+  // statique : "no-store" fait échouer les pages) mais jamais réutilisé d'un build à l'autre. Ignoré hors Next.
+  const res = await fetch(url, { next: { revalidate: 120 } } as RequestInit);
+  if (!res.ok)
+    throw new Error(`Lecture Firebase "${chemin}" refusée (${res.status})`);
   return res.json();
 }

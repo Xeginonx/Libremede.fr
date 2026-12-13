@@ -11,13 +11,27 @@ import { plusFrequents } from "@/lib/search";
 export default async function Accueil() {
   const remedes = await chargerRemedes();
   const cats = categories(remedes);
-  const nbProprietes = new Set(remedes.flatMap((r) => asList(r.proprietes).map(norm))).size;
-  const nbSymptomes = new Set(remedes.flatMap((r) => asList(r.symptomes).map(norm))).size;
+  const nbProprietes = new Set(
+    remedes.flatMap((r) => asList(r.proprietes).map(norm)),
+  ).size;
+  const nbSymptomes = new Set(
+    remedes.flatMap((r) => asList(r.symptomes).map(norm)),
+  ).size;
 
-  const suggestions = plusFrequents(
-    remedes.map((r) => asList(r.symptomes)),
+  // Suggestions : celles de site.ts, sinon les symptômes les plus fréquents parmi les courts
+  // (on écarte les longs libellés de type "Terrain ... / ...").
+  const auto = plusFrequents(
+    remedes.map((r) =>
+      asList(r.symptomes).filter((s) => s.length <= 22 && !s.includes("/")),
+    ),
     6,
-  ).map((label) => ({ label, mode: "symptome" as const }));
+  );
+  const suggestions = (
+    SITE.suggestions.length > 0 ? SITE.suggestions : auto
+  ).map((label) => ({
+    label,
+    mode: "symptome" as const,
+  }));
 
   const stats = [
     { n: remedes.length, l: "remèdes" },
@@ -61,11 +75,17 @@ export default async function Accueil() {
           <section className="wrap section">
             <div className="section-head">
               <h2>Par catégorie</h2>
-              <Link href="/remedes/" className="more">Tout voir</Link>
+              <Link href="/remedes/" className="more">
+                Tout voir
+              </Link>
             </div>
             <div className="cat-grid">
               {cats.map((c) => (
-                <Link key={c.slug} href={`/remedes/${c.slug}/`} className="cat-card">
+                <Link
+                  key={c.slug}
+                  href={`/remedes/${c.slug}/`}
+                  className="cat-card"
+                >
                   <span className="cat-name">{c.label}</span>
                   <span className="cat-count">
                     {c.count} remède{c.count > 1 ? "s" : ""}
@@ -84,7 +104,10 @@ export default async function Accueil() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={SITE.julie.photo} alt="" />
                 ) : (
-                  SITE.julie.nom.split(" ").map((m) => m[0]).join("")
+                  SITE.julie.nom
+                    .split(" ")
+                    .map((m) => m[0])
+                    .join("")
                 )}
               </div>
               <div className="julie-txt">
@@ -94,7 +117,11 @@ export default async function Accueil() {
                 <p className="muted small">{SITE.avertissement}</p>
               </div>
               {SITE.julie.rdvUrl && (
-                <a href={SITE.julie.rdvUrl} className="btn btn-amber" rel="noopener">
+                <a
+                  href={SITE.julie.rdvUrl}
+                  className="btn btn-amber"
+                  rel="noopener"
+                >
                   Prendre rendez-vous
                 </a>
               )}

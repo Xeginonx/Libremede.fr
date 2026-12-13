@@ -9,6 +9,20 @@ const base = (id: string, o: R): [string, R] => [
   { _statut: "verifie", ...o },
 ];
 
+// Nœud "proprietes" factice
+export const FIXTURE_PROPRIETES: Record<string, R> = {
+  "PROP-001": {
+    nom: "Calmante",
+    famille: "Système nerveux",
+    definition: "Apaise l'agitation nerveuse et favorise la détente.",
+  },
+  "PROP-002": {
+    nom: "Antispasmodique",
+    famille: "Digestif",
+    definition: "Diminue les spasmes des muscles lisses (intestin, bronches).",
+  },
+};
+
 export const FIXTURE: Record<string, R> = Object.fromEntries([
   base("HE-1", {
     nom: "Lavande vraie",
@@ -16,12 +30,14 @@ export const FIXTURE: Record<string, R> = Object.fromEntries([
     categorie: "huiles_essentielles",
     partie_plante: "Sommités fleuries",
     nature_energetique: "Tempérée, légèrement fraîche.",
-    principes_actifs: "Linalol et acétate de linalyle, responsables de l'action calmante.",
+    principes_actifs:
+      "Linalol et acétate de linalyle, responsables de l'action calmante.",
     symptomes: ["Stress", "Insomnie", "Palpitations", "Spasmes", "Anxiété"],
     proprietes: ["Calmante", "Antispasmodique", "Cicatrisante"],
     synergies: ["Camomille romaine", "Mélisse", "Remède inconnu"],
     contre_indications: ["Femmes enceintes de moins de 3 mois"],
-    precautions: "Demandez conseil à un professionnel de santé en cas de traitement sédatif.",
+    precautions:
+      "Demandez conseil à un professionnel de santé en cas de traitement sédatif.",
     source: "NE DOIT JAMAIS APPARAÎTRE",
   }),
   base("HE-2", {
@@ -75,10 +91,19 @@ export const FIXTURE: Record<string, R> = Object.fromEntries([
   }),
   [
     "PM-X",
-    { _statut: "a_verifier", nom: "Fiche non vérifiée", categorie: "plantes_medicinales" },
+    {
+      _statut: "a_verifier",
+      nom: "Fiche non vérifiée",
+      categorie: "plantes_medicinales",
+    },
   ],
   [
     "PM-Y",
-    { _statut: "verifie", _masque: true, nom: "Fiche masquée", categorie: "plantes_medicinales" },
+    {
+      _statut: "verifie",
+      _masque: true,
+      nom: "Fiche masquée",
+      categorie: "plantes_medicinales",
+    },
   ],
 ]);

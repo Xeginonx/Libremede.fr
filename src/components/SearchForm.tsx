@@ -19,6 +19,9 @@ const MODES: { id: Mode; label: string; placeholder: string }[] = [
   },
 ];
 
+// Pastille de l'accueil : colorée selon le type (remède, symptôme, propriété)
+export type Pastille = { label: string; mode: Mode; href?: string };
+
 type Suggestion = { key: string; label: string; sub: string; href: string };
 
 // Remède : on propose des fiches. Symptôme / Propriété : on propose des termes.
@@ -47,11 +50,13 @@ function versSuggestions(items: Resultat[], mode: Mode): Suggestion[] {
 export function SearchForm({
   modeInitial = "remede",
   qInitial = "",
-  suggestions = [],
+  pastilles = [],
+  plat = false,
 }: {
   modeInitial?: Mode;
   qInitial?: string;
-  suggestions?: { label: string; mode: Mode }[];
+  pastilles?: { titre: string; items: Pastille[] }[];
+  plat?: boolean;
 }) {
   const [mode, setMode] = useState<Mode>(modeInitial);
   const [q, setQ] = useState(qInitial);
@@ -97,7 +102,7 @@ export function SearchForm({
   const sugg = versSuggestions(items, mode);
 
   return (
-    <div className="search-card">
+    <div className={plat ? "search-card search-flat" : "search-card"}>
       <div className="tabs" role="tablist" aria-label="Type de recherche">
         {MODES.map((m) => (
           <button
@@ -105,7 +110,7 @@ export function SearchForm({
             type="button"
             role="tab"
             aria-selected={m.id === mode}
-            className={m.id === mode ? "tab on" : "tab"}
+            className={m.id === mode ? `tab on m-${m.id}` : `tab m-${m.id}`}
             onClick={() => setMode(m.id)}
           >
             {m.label}
@@ -152,18 +157,27 @@ export function SearchForm({
           Rechercher
         </button>
       </form>
-      {suggestions.length > 0 && (
-        <div className="chips-row">
-          {suggestions.map((s) => (
-            <Link
-              key={s.label}
-              href={`/recherche/?mode=${s.mode}&q=${encodeURIComponent(s.label)}`}
-              className="chip-link"
-            >
-              {s.label}
-            </Link>
-          ))}
-        </div>
+      {pastilles.map(
+        (g) =>
+          g.items.length > 0 && (
+            <div key={g.titre} className="chips-group">
+              <span className="chips-titre">{g.titre}</span>
+              <div className="chips-row">
+                {g.items.map((p) => (
+                  <Link
+                    key={p.label}
+                    href={
+                      p.href ??
+                      `/recherche/?mode=${p.mode}&q=${encodeURIComponent(p.label)}`
+                    }
+                    className={`pill m-${p.mode}`}
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ),
       )}
     </div>
   );

@@ -3,7 +3,11 @@
 // Règle : seul ce qui est listé dans toPublic() peut sortir du serveur.
 // Le champ "source" (admin uniquement) et tous les champs "_..." ne passent jamais.
 
-import { BLOCS_FICHE, type BlocKey } from "../config/blocs";
+import {
+  BLOCS_FICHE,
+  DEFINITIONS_PROPRIETES,
+  type BlocKey,
+} from "../config/blocs";
 import { lireNoeud, type Env } from "./firebase";
 
 export const CATEGORIES: Record<string, string> = {
@@ -30,6 +34,8 @@ export type PublicRemede = {
   partie: string;
   chemo: string;
   href: string;
+  // Définition de chaque propriété de la fiche (clé = libellé de la propriété)
+  defs: Record<string, string>;
 } & Record<BlocKey, string | string[]>;
 
 export type Categorie = { slug: string; label: string; count: number };
@@ -57,7 +63,10 @@ function liste(v: unknown): string[] {
 }
 
 // Valeur du bloc, ou vide si le bloc est désactivé dans src/config/blocs.ts
-function valeurBloc(key: BlocKey, brut: Record<string, unknown>): string | string[] {
+function valeurBloc(
+  key: BlocKey,
+  brut: Record<string, unknown>,
+): string | string[] {
   const cfg = BLOCS_FICHE.find((b) => b.key === key);
   const liste_ = cfg?.type === "chips" || cfg?.type === "synergies";
   if (!cfg || !cfg.actif) return liste_ ? [] : "";
@@ -78,12 +87,22 @@ function valeurBloc(key: BlocKey, brut: Record<string, unknown>): string | strin
   return liste_ ? liste(brut[champ[key]]) : texte(brut[champ[key]]);
 }
 
-function toPublic(brut: Record<string, unknown>): Omit<PublicRemede, "slug" | "href"> | null {
-  if (brut._statut !== "verifie" || brut._masque || brut._a_supprimer) return null;
+function toPublic(
+  brut: Record<string, unknown>,
+  definitions: Map<string, string>,
+): Omit<PublicRemede, "slug" | "href"> | null {
+  if (brut._statut !== "verifie" || brut._masque || brut._a_supprimer)
+    return null;
   const nom = texte(brut.nom);
   if (!nom) return null;
   const cat = texte(brut.categorie);
   const bloc = (k: BlocKey) => valeurBloc(k, brut);
+  const props = asList(bloc("proprietes"));
+  const defs: Record<string, string> = {};
+  for (const nomProp of props) {
+    const d = definitions.get(norm(nomProp));
+    if (d) defs[nomProp] = d;
+  }
   return {
     catSlug: (cat || "autres").replace(/_/g, "-"),
     catLabel: CATEGORIES[cat] ?? (cat ? cat.replace(/_/g, " ") : "Autres"),
@@ -103,13 +122,19 @@ function toPublic(brut: Record<string, unknown>): Omit<PublicRemede, "slug" | "h
     precautions: bloc("precautions"),
     contre_indications: bloc("contre_indications"),
     note: bloc("note"),
+    defs,
   };
 }
 
-function construire(brut: unknown): PublicRemede[] {
-  const toutes = Object.values((brut ?? {}) as Record<string, Record<string, unknown>>);
+function construire(
+  brut: unknown,
+  definitions: Map<string, string>,
+): PublicRemede[] {
+  const toutes = Object.values(
+    (brut ?? {}) as Record<string, Record<string, unknown>>,
+  );
   const base = toutes
-    .map((r) => (r && typeof r === "object" ? toPublic(r) : null))
+    .map((r) => (r && typeof r === "object" ? toPublic(r, definitions) : null))
     .filter((r): r is NonNullable<typeof r> => r !== null)
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 
@@ -120,6 +145,20 @@ function construire(brut: unknown): PublicRemede[] {
     vus.add(`${r.catSlug}/${slug}`);
     return { ...r, slug, href: `/remedes/${r.catSlug}/${slug}/` };
   });
+}
+
+// Nœud "proprietes" ({ PROP-001: { nom, famille, definition } }) -> nom normalisé : définition
+function definitionsDe(brut: unknown): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!DEFINITIONS_PROPRIETES || !brut || typeof brut !== "object") return map;
+  for (const p of Object.values(
+    brut as Record<string, Record<string, unknown>>,
+  )) {
+    const nom = texte(p?.nom);
+    const def = texte(p?.definition);
+    if (nom && def) map.set(norm(nom), def);
+  }
+  return map;
 }
 
 let memo: { at: number; data: PublicRemede[] } | null = null;
@@ -133,11 +172,22 @@ export async function chargerRemedes(
   if (memo && Date.now() - memo.at < ttlMs) return memo.data;
   if (attente) return attente;
   attente = (async () => {
-    const brut =
-      env.LIBREMEDE_FIXTURE === "1"
-        ? (await import("./fixtures")).FIXTURE
-        : await lireNoeud(env, "remedes");
-    const data = construire(brut);
+    let brut: unknown;
+    let brutProps: unknown = null;
+    if (env.LIBREMEDE_FIXTURE === "1") {
+      const f = await import("./fixtures");
+      brut = f.FIXTURE;
+      brutProps = f.FIXTURE_PROPRIETES;
+    } else {
+      // Les deux lectures partent en parallèle
+      [brut, brutProps] = await Promise.all([
+        lireNoeud(env, "remedes"),
+        DEFINITIONS_PROPRIETES
+          ? lireNoeud(env, "proprietes")
+          : Promise.resolve(null),
+      ]);
+    }
+    const data = construire(brut, definitionsDe(brutProps));
     memo = { at: Date.now(), data };
     return data;
   })().finally(() => {
@@ -149,17 +199,28 @@ export async function chargerRemedes(
 export function categories(remedes: PublicRemede[]): Categorie[] {
   const map = new Map<string, Categorie>();
   for (const r of remedes) {
-    const c = map.get(r.catSlug) ?? { slug: r.catSlug, label: r.catLabel, count: 0 };
+    const c = map.get(r.catSlug) ?? {
+      slug: r.catSlug,
+      label: r.catLabel,
+      count: 0,
+    };
     c.count++;
     map.set(r.catSlug, c);
   }
   return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, "fr"));
 }
 
-export function trouverParNom(remedes: PublicRemede[], nom: string): PublicRemede | undefined {
+export function trouverParNom(
+  remedes: PublicRemede[],
+  nom: string,
+): PublicRemede | undefined {
   const n = norm(nom);
   return remedes.find((r) => norm(r.nom) === n);
 }
 
-export const asList = (v: string | string[]): string[] => (Array.isArray(v) ? v : v ? [v] : []);
-export const asText = (v: string | string[]): string => (Array.isArray(v) ? v.join(", ") : v);
+export function asList(v: string | string[]): string[] {
+  return Array.isArray(v) ? v : v ? [v] : [];
+}
+export function asText(v: string | string[]): string {
+  return Array.isArray(v) ? v.join(", ") : v;
+}

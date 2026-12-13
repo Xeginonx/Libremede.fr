@@ -2,10 +2,15 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { SearchForm } from "@/components/SearchForm";
-import { DownloadCard } from "@/components/DownloadCard";
+import { SearchForm, type Pastille } from "@/components/SearchForm";
 import { SITE, SECTIONS_ACCUEIL } from "@/config/site";
-import { asList, categories, chargerRemedes, norm } from "@/lib/remedes";
+import {
+  asList,
+  categories,
+  chargerRemedes,
+  norm,
+  trouverParNom,
+} from "@/lib/remedes";
 import { plusFrequents } from "@/lib/search";
 
 export default async function Accueil() {
@@ -18,20 +23,58 @@ export default async function Accueil() {
     remedes.flatMap((r) => asList(r.symptomes).map(norm)),
   ).size;
 
-  // Suggestions : celles de site.ts, sinon les symptômes les plus fréquents parmi les courts
+  // Symptômes : ceux de site.ts, sinon les plus fréquents parmi les courts
   // (on écarte les longs libellés de type "Terrain ... / ...").
-  const auto = plusFrequents(
-    remedes.map((r) =>
-      asList(r.symptomes).filter((s) => s.length <= 22 && !s.includes("/")),
-    ),
-    6,
-  );
-  const suggestions = (
-    SITE.suggestions.length > 0 ? SITE.suggestions : auto
-  ).map((label) => ({
-    label,
-    mode: "symptome" as const,
-  }));
+  const symptomes =
+    SITE.suggestions.length > 0
+      ? SITE.suggestions
+      : plusFrequents(
+          remedes.map((r) =>
+            asList(r.symptomes).filter(
+              (s) => s.length <= 22 && !s.includes("/"),
+            ),
+          ),
+          6,
+        );
+  const proprietes =
+    SITE.suggestionsProprietes.length > 0
+      ? SITE.suggestionsProprietes
+      : plusFrequents(
+          remedes.map((r) => asList(r.proprietes)),
+          6,
+        );
+  const populaires =
+    SITE.populaires.length > 0
+      ? SITE.populaires
+          .map((n) => trouverParNom(remedes, n))
+          .filter((r): r is NonNullable<typeof r> => Boolean(r))
+      : [...remedes]
+          .sort(
+            (a, b) =>
+              asList(b.symptomes).length +
+              asList(b.proprietes).length -
+              (asList(a.symptomes).length + asList(a.proprietes).length),
+          )
+          .slice(0, 6);
+
+  const pastilles: { titre: string; items: Pastille[] }[] = [
+    {
+      titre: "Symptômes",
+      items: symptomes.map((label) => ({ label, mode: "symptome" as const })),
+    },
+    {
+      titre: "Propriétés",
+      items: proprietes.map((label) => ({ label, mode: "propriete" as const })),
+    },
+    {
+      titre: "Remèdes",
+      items: populaires.map((r) => ({
+        label: r.nom,
+        mode: "remede" as const,
+        href: r.href,
+      })),
+    },
+  ];
 
   const stats = [
     { n: remedes.length, l: "remèdes" },
@@ -44,57 +87,37 @@ export default async function Accueil() {
     <>
       <Header />
       <main>
-        <section className="hero">
-          <div className="wrap hero-in">
-            <div className="hero-main">
-              <p className="eyebrow">Remèdes naturels</p>
-              <h1>Trouvez le bon remède, simplement.</h1>
-              <p className="lead">{SITE.description}</p>
-              <SearchForm suggestions={suggestions} />
-            </div>
-            {SECTIONS_ACCUEIL.telecharger && (
-              <aside className="hero-side">
-                <DownloadCard />
-              </aside>
+        <section className="home">
+          <div className="home-main">
+            <h1>Trouvez le bon remède, simplement.</h1>
+            <p className="home-lead">{SITE.description}</p>
+            {SECTIONS_ACCUEIL.stats && stats.length > 0 && (
+              <p className="home-stats">
+                {stats.map((s) => `${s.n} ${s.l}`).join(" · ")}
+              </p>
             )}
+            <SearchForm plat pastilles={pastilles} />
           </div>
-        </section>
 
-        {SECTIONS_ACCUEIL.stats && stats.length > 0 && (
-          <section className="wrap stats" aria-label="Libremède en chiffres">
-            {stats.map((s) => (
-              <div key={s.l} className="stat">
-                <strong>{s.n}</strong>
-                <span>{s.l}</span>
+          {SECTIONS_ACCUEIL.categories && cats.length > 0 && (
+            <aside className="home-cats" aria-label="Catégories">
+              <div className="home-cats-head">
+                <h2>Catégories</h2>
+                <Link href="/remedes/">Tout voir</Link>
               </div>
-            ))}
-          </section>
-        )}
-
-        {SECTIONS_ACCUEIL.categories && cats.length > 0 && (
-          <section className="wrap section">
-            <div className="section-head">
-              <h2>Par catégorie</h2>
-              <Link href="/remedes/" className="more">
-                Tout voir
-              </Link>
-            </div>
-            <div className="cat-grid">
-              {cats.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/remedes/${c.slug}/`}
-                  className="cat-card"
-                >
-                  <span className="cat-name">{c.label}</span>
-                  <span className="cat-count">
-                    {c.count} remède{c.count > 1 ? "s" : ""}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+              <ul>
+                {cats.map((c) => (
+                  <li key={c.slug}>
+                    <Link href={`/remedes/${c.slug}/`}>
+                      <span>{c.label}</span>
+                      <small>{c.count}</small>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+        </section>
 
         {SECTIONS_ACCUEIL.julie && SITE.julie.texte && (
           <section className="wrap section">

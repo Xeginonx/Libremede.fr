@@ -14,7 +14,10 @@ import { asList, chargerRemedes } from "@/lib/remedes";
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  return (await chargerRemedes()).map((r) => ({ cat: r.catSlug, slug: r.slug }));
+  return (await chargerRemedes()).map((r) => ({
+    cat: r.catSlug,
+    slug: r.slug,
+  }));
 }
 
 type Props = { params: Promise<{ cat: string; slug: string }> };
@@ -63,13 +66,19 @@ export default async function Fiche(props: Props) {
               <div>
                 <div className="badges">
                   <span className="badge badge-amber">{r.catLabel}</span>
-                  {r.partie && <span className="badge badge-night">{r.partie}</span>}
-                  {r.chemo && <span className="badge badge-night">CT {r.chemo}</span>}
+                  {r.partie && (
+                    <span className="badge badge-night">{r.partie}</span>
+                  )}
+                  {r.chemo && (
+                    <span className="badge badge-night">CT {r.chemo}</span>
+                  )}
                 </div>
                 <h1>{r.nom}</h1>
                 {r.nomLatin && <p className="latin">{r.nomLatin}</p>}
               </div>
-              <Link href="/telecharger/" className="btn btn-amber">Ouvrir dans l&apos;app</Link>
+              <Link href="/telecharger/" className="btn btn-amber">
+                Ouvrir dans l&apos;app
+              </Link>
             </div>
           </div>
         </section>
@@ -83,7 +92,13 @@ export default async function Fiche(props: Props) {
               <ToutReplier />
             </div>
             {blocs.map((b) => (
-              <Bloc key={b.key} cfg={b} valeur={r[b.key]} tous={tous} />
+              <Bloc
+                key={b.key}
+                cfg={b}
+                valeur={r[b.key]}
+                tous={tous}
+                defs={r.defs}
+              />
             ))}
             <p className="muted small">{SITE.avertissement}</p>
           </div>

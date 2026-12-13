@@ -26,12 +26,19 @@ html {
 }
 body {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   background: var(--cream);
   color: var(--night);
   font-family: "DM Sans Variable", system-ui, sans-serif;
   font-weight: 400;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+main {
+  flex: 1 0 auto;
+  width: 100%;
 }
 a {
   color: inherit;
@@ -699,6 +706,13 @@ button {
 .page-simple {
   padding-top: 40px;
 }
+.parcourir {
+  margin-top: 40px;
+}
+.parcourir h2 {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
 .page-simple h1 {
   font-size: 44px;
   letter-spacing: -1.5px;
@@ -991,6 +1005,127 @@ button {
 }
 .chip-lien:hover {
   background: var(--surface);
+}
+
+/* ===== Contact ===== */
+.contact-form {
+  margin-top: 20px;
+  max-width: 640px;
+  display: grid;
+  gap: 18px;
+}
+.champ {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.champ > span,
+.champ legend {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0;
+}
+.champ small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.champ input,
+.champ textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  color: var(--night);
+}
+.champ textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+.champ .compte {
+  justify-self: end;
+}
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+/* Types de message : pastilles 100 % arrondies, mêmes teintes que l'appli */
+.type {
+  --t: var(--mist);
+  --tb: var(--line);
+  --tf: var(--night);
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--tb);
+  background: var(--t);
+  color: var(--tf);
+  font-size: 14px;
+  font-weight: 500;
+}
+.type.on {
+  background: var(--night);
+  border-color: var(--night);
+  color: var(--cream);
+}
+.t-erreur {
+  --t: #fcebeb;
+  --tb: #f7c1c1;
+  --tf: #a32d2d;
+}
+.t-suggestion {
+  --t: #faeeda;
+  --tb: #fac775;
+  --tf: #633806;
+}
+.t-question {
+  --t: #e6f1fb;
+  --tb: #b5d4f4;
+  --tf: #0c447c;
+}
+.t-remerciement {
+  --t: #eaf3de;
+  --tb: #c0dd97;
+  --tf: #27500a;
+}
+.piege {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.contact-form .btn {
+  justify-self: start;
+}
+.contact-form .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.contact-err {
+  color: #a32d2d;
+  font-size: 14px;
+}
+.contact-ok {
+  margin-top: 20px;
+  max-width: 640px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.contact-ok h2 {
+  font-size: 24px;
 }
 
 /* ===== Téléchargement ===== */

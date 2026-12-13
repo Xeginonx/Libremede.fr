@@ -15,6 +15,7 @@ export function Footer() {
           <Link href="/remedes/">Remèdes</Link>
           <Link href="/recherche/">Rechercher</Link>
           <Link href="/telecharger/">L&apos;application</Link>
+          <Link href="/contact/">Contact</Link>
         </nav>
         <span className="foot-note">
           {SITE.avertissement} · © {SITE.domaine}

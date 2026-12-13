@@ -12,6 +12,10 @@ export const SITE = {
   // Robots : bloqués tant que NEXT_PUBLIC_INDEXABLE n'est pas "true"
   indexable: process.env.NEXT_PUBLIC_INDEXABLE === "true",
 
+  // Base Firebase (même que l'appli) : le formulaire de contact y écrit dans messages_contact
+  firebaseDb:
+    "https://libremede-a67a9-default-rtdb.europe-west1.firebasedatabase.app",
+
   // Google Play
   playUrl:
     "https://play.google.com/store/apps/details?id=com.xeginonx.libremede",

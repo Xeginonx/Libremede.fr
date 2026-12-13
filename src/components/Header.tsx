@@ -6,17 +6,37 @@ export function Logo({ taille = 42 }: { taille?: number }) {
   return (
     // Fichier à déposer dans /public/logo.png
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/logo.png" alt={SITE.nom} width={taille} height={taille} className="logo-img" />
+    <img
+      src="/logo.png"
+      alt={SITE.nom}
+      width={taille}
+      height={taille}
+      className="logo-img"
+    />
   );
 }
 
 const Fleche = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
   </svg>
 );
 
-export function Header({ actif }: { actif?: "recherche" | "remedes" | "app" }) {
+export function Header({
+  actif,
+}: {
+  actif?: "recherche" | "remedes" | "app" | "contact";
+}) {
   return (
     <header className="site-header">
       <div className="wrap header-in">
@@ -25,9 +45,21 @@ export function Header({ actif }: { actif?: "recherche" | "remedes" | "app" }) {
           <span>{SITE.nom}</span>
         </Link>
         <nav aria-label="Navigation principale" className="nav">
-          <Link href="/recherche/" className={actif === "recherche" ? "on" : ""}>Rechercher</Link>
-          <Link href="/remedes/" className={actif === "remedes" ? "on" : ""}>Remèdes</Link>
-          <Link href="/telecharger/" className={actif === "app" ? "on" : ""}>L&apos;application</Link>
+          <Link
+            href="/recherche/"
+            className={actif === "recherche" ? "on" : ""}
+          >
+            Rechercher
+          </Link>
+          <Link href="/remedes/" className={actif === "remedes" ? "on" : ""}>
+            Remèdes
+          </Link>
+          <Link href="/telecharger/" className={actif === "app" ? "on" : ""}>
+            L&apos;application
+          </Link>
+          <Link href="/contact/" className={actif === "contact" ? "on" : ""}>
+            Contact
+          </Link>
         </nav>
         <Link href="/telecharger/" className="btn btn-amber btn-sm">
           <Fleche />

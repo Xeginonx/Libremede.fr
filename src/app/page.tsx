@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { SearchForm, type Pastille } from "@/components/SearchForm";
+import { SearchForm } from "@/components/SearchForm";
 import { SITE, SECTIONS_ACCUEIL } from "@/config/site";
 import { asList, categories, chargerRemedes, norm } from "@/lib/remedes";
-import { majuscule, tendances } from "@/lib/tendances";
+import { pastillesTendances, tendances } from "@/lib/tendances";
 import type { Mode } from "@/lib/mode";
 
 export default async function Accueil() {
@@ -21,26 +21,7 @@ export default async function Accueil() {
   ).size;
 
   // Mêmes tendances que l'appli (symptômes et remèdes). Pas de tendance pour les propriétés.
-  const pastilles: { mode: Mode; titre: string; items: Pastille[] }[] = [
-    {
-      mode: "symptome",
-      titre: "symptômes",
-      items: tend.symptomes.map((t) => ({
-        label: majuscule(t.query),
-        q: t.query,
-        mode: "symptome" as const,
-      })),
-    },
-    {
-      mode: "remede",
-      titre: "remèdes",
-      items: tend.remedes.map((t) => ({
-        label: majuscule(t.query),
-        q: t.query,
-        mode: "remede" as const,
-      })),
-    },
-  ];
+  const pastilles = pastillesTendances(tend, remedes);
 
   const stats = [
     { n: remedes.length, l: "remèdes" },

@@ -4,6 +4,8 @@
 // quand rien n'est encore enregistré. Lecture serveur uniquement, au build.
 
 import { lireNoeud, type Env } from "./firebase";
+import { trouverParNom, type PublicRemede } from "./remedes";
+import type { Pastille } from "@/components/SearchForm";
 
 export type Tendance = { query: string; count: number };
 
@@ -62,4 +64,36 @@ export async function tendances(env: Env) {
     top(env, "recherches_remedes", DEFAUT_REMEDES),
   ]);
   return { symptomes, remedes };
+}
+
+// Pastilles de l'accueil et de la page Rechercher. Un remède tendance dont le nom correspond
+// exactement à une fiche ouvre la fiche directement ; sinon on passe par la recherche.
+export function pastillesTendances(
+  tend: { symptomes: Tendance[]; remedes: Tendance[] },
+  remedes: PublicRemede[],
+): { mode: "symptome" | "remede"; titre: string; items: Pastille[] }[] {
+  return [
+    {
+      mode: "symptome",
+      titre: "symptômes",
+      items: tend.symptomes.map((t) => ({
+        label: majuscule(t.query),
+        q: t.query,
+        mode: "symptome" as const,
+      })),
+    },
+    {
+      mode: "remede",
+      titre: "remèdes",
+      items: tend.remedes.map((t) => {
+        const fiche = trouverParNom(remedes, t.query);
+        return {
+          label: fiche ? fiche.nom : majuscule(t.query),
+          q: t.query,
+          mode: "remede" as const,
+          href: fiche?.href,
+        };
+      }),
+    },
+  ];
 }

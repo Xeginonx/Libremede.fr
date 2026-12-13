@@ -20,7 +20,7 @@ const MODES: { id: Mode; label: string; placeholder: string }[] = [
 ];
 
 // Pastille de l'accueil : colorée selon le type (remède, symptôme, propriété)
-export type Pastille = { label: string; q: string; mode: Mode };
+export type Pastille = { label: string; q: string; mode: Mode; href?: string };
 
 type Suggestion = {
   key: string;
@@ -201,7 +201,10 @@ export function SearchForm({
                 {g.items.map((p) => (
                   <Link
                     key={p.label}
-                    href={`/recherche/?mode=${p.mode}&q=${encodeURIComponent(p.q)}`}
+                    href={
+                      p.href ??
+                      `/recherche/?mode=${p.mode}&q=${encodeURIComponent(p.q)}`
+                    }
                     className={`pill m-${p.mode}`}
                   >
                     {p.label}
